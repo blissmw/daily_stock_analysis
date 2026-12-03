@@ -57,11 +57,17 @@ class EmailSender:
         Args:
             config: 配置对象
         """
+        sender = config.email_sender
+        password = config.email_password
+        # Gmail app passwords are often displayed in four groups separated by spaces.
+        if sender and sender.rsplit('@', 1)[-1].lower() == 'gmail.com' and password:
+            password = ''.join(password.split())
+
         self._email_config = {
-            'sender': config.email_sender,
+            'sender': sender,
             'sender_name': getattr(config, 'email_sender_name', 'daily_stock_analysis股票分析助手'),
-            'password': config.email_password,
-            'receivers': config.email_receivers or ([config.email_sender] if config.email_sender else []),
+            'password': password,
+            'receivers': config.email_receivers or ([sender] if sender else []),
         }
         self._stock_email_groups = getattr(config, 'stock_email_groups', None) or []
         
