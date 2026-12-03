@@ -1,0 +1,37 @@
+name: Gmail delivery check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  email-check:
+    runs-on: ubuntu-latest
+    environment: STOCK_LIST
+    steps:
+      - name: Send a minimal Gmail delivery check
+        env:
+          EMAIL_SENDER: ${{ vars.EMAIL_SENDER || secrets.EMAIL_SENDER }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          EMAIL_RECEIVERS: ${{ vars.EMAIL_RECEIVERS || secrets.EMAIL_RECEIVERS }}
+        run: |
+          python - <<'PY'
+          import os
+          import smtplib
+          from email.message import EmailMessage
+
+          sender = os.environ["EMAIL_SENDER"].strip()
+          password = "".join(os.environ["EMAIL_PASSWORD"].split())
+          recipients = [item.strip() for item in os.environ.get("EMAIL_RECEIVERS", "").split(",") if item.strip()]
+          if not recipients:
+              recipients = [sender]
+
+          message = EmailMessage()
+          message["Subject"] = "Gmail delivery check"
+          message["From"] = sender
+          message["To"] = ", ".join(recipients)
+          message.set_content("Gmail delivery check succeeded.")
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+              smtp.login(sender, password)
+              smtp.send_message(message)
+          print(f"Email sent successfully to {len(recipients)} recipient(s).")
+          PY
