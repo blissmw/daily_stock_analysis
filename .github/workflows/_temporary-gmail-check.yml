@@ -20,7 +20,7 @@ jobs:
           from email.message import EmailMessage
 
           sender = os.environ["EMAIL_SENDER"].strip()
-          password = os.environ["EMAIL_PASSWORD"]
+          password = "".join(os.environ["EMAIL_PASSWORD"].split())
           recipients = [item.strip() for item in os.environ.get("EMAIL_RECEIVERS", "").split(",") if item.strip()]
           if not recipients:
               recipients = [sender]
